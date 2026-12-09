@@ -1,0 +1,119 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ИИ-Аналитики</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#14171c">
+<style>
+:root{--bg:#f4f5f7;--fg:#14171c;--card:#fff;--mut:#667085;--bd:#dde1e7;--a:#4f5fe0}
+@media(prefers-color-scheme:dark){:root{--bg:#14171c;--fg:#eceff3;--card:#1d2127;--mut:#98a2b3;--bd:#2b313a}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,sans-serif;padding-top:env(safe-area-inset-top)}
+header{display:flex;align-items:center;gap:6px;padding:10px 14px;border-bottom:3px solid var(--a);background:var(--card)}
+header div{flex:1;min-width:0}h1{font-size:18px;margin:0}small{color:var(--mut);display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button,select,input,textarea{font:inherit;color:inherit}
+header button{background:none;border:1px solid var(--bd);border-radius:8px;padding:6px 10px;color:var(--mut)}
+#log{flex:1;overflow-y:auto;padding:14px;-webkit-overflow-scrolling:touch}
+.m{max-width:720px;margin:0 auto 12px;padding:10px 14px;border-radius:12px;overflow-wrap:anywhere}
+.u{background:var(--a);color:#fff;margin-right:0;margin-left:auto;max-width:85%;white-space:pre-wrap}
+.b{background:var(--card);border:1px solid var(--bd);font-family:Georgia,"PT Serif",serif;line-height:1.6}
+.b p{margin:.4em 0}.b h4{margin:.9em 0 .2em;font:600 16px system-ui,sans-serif;color:var(--a)}
+.li{margin:.2em 0 .2em .3em;padding-left:1em;text-indent:-1em}.b a{color:var(--a)}.w{color:var(--mut)}
+.em{max-width:720px;margin:6vh auto 0}.em p{color:var(--mut)}
+.ch{display:block;width:100%;text-align:left;margin:8px 0;padding:10px 14px;background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--a);border-radius:8px}
+#f{display:flex;gap:8px;padding:8px 12px;background:var(--card);border-top:1px solid var(--bd)}
+#i{flex:1;resize:none;max-height:140px;padding:9px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)}
+#go{background:var(--a);color:#fff;border:0;border-radius:10px;padding:0 16px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;border:0;padding:8px 2px 6px;font-size:12px;color:var(--mut)}
+nav button span{display:block;font-size:20px}nav .on{color:var(--a);font-weight:600;box-shadow:inset 0 3px var(--a)}
+dialog{border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--fg);width:min(92vw,420px)}
+dialog label{display:block;margin:10px 0 4px;font-size:14px;color:var(--mut)}
+dialog select,dialog input[type=text],dialog input[type=password]{width:100%;padding:9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg)}
+dialog p{font-size:13px;color:var(--mut)}dialog .r{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+dialog button{padding:8px 16px;border-radius:8px;border:1px solid var(--bd);background:none}dialog .ok{background:var(--a);color:#fff;border-color:var(--a)}
+.ac{margin-top:8px;display:flex;gap:8px;font-family:system-ui,sans-serif}.ac button{background:none;border:1px solid var(--bd);border-radius:8px;padding:4px 10px;font-size:13px;color:var(--mut)}#ts{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#14171c;color:#fff;padding:8px 14px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}#ts.on{opacity:1}.col{display:flex;flex-direction:column;gap:8px}.col button{text-align:left}
+</style></head><body>
+<header><div><h1 id="t"></h1><small id="s"></small></div><button id="ex" aria-label="Экспорт диалога">⤓</button><button id="cl" aria-label="Очистить диалог">🗑</button><button id="st" aria-label="Настройки">⚙</button></header>
+<main id="log"></main>
+<form id="f"><textarea id="i" rows="1" placeholder="Задайте вопрос аналитику"></textarea><button id="go">Спросить</button></form>
+<nav id="nav"></nav>
+<dialog id="dg"><form method="dialog">
+<label>Провайдер ИИ</label><select id="p"><option value="anthropic">Anthropic (Claude)</option><option value="openai">OpenAI</option><option value="gemini">Google Gemini</option></select>
+<label>API-ключ</label><input id="k" type="password" autocomplete="off">
+<label>Модель</label><input id="m" type="text" autocapitalize="off">
+<label><input id="w" type="checkbox"> Поиск в интернете (свежие данные)</label>
+<p>Ключ хранится только на этом устройстве и отправляется только выбранному провайдеру.</p>
+<div class="r"><button value="x">Отмена</button><button class="ok" value="ok">Сохранить</button></div></form></dialog>
+<div id="ts"></div>
+<dialog id="dx"><form method="dialog"><h3 style="margin:0 0 10px">Экспорт диалога</h3><div class="col"><button type="button" class="ok" data-x="share">Поделиться: Google Docs, Диск, почта, мессенджеры</button><button type="button" data-x="doc">Скачать Word (.doc)</button><button type="button" data-x="md">Скачать текст (.md)</button><button type="button" data-x="copy">Копировать всё</button><button value="x">Закрыть</button></div></form></dialog>
+<script>
+const P={anthropic:'claude-sonnet-5-5',openai:'gpt-4o',gemini:'gemini-2.5-flash'};
+const BASE=()=>`Ты — аналитический агент. Правила: 1) Разделяй факты, интерпретацию и прогноз. 2) Опирайся на актуальные данные из поиска, называй источники и даты; если данных нет или они противоречат друг другу — скажи об этом, ничего не выдумывай. Если поиск недоступен, предупреди, что данные могут быть устаревшими. 3) Показывай разные точки зрения и оценивай уверенность вывода (высокая/средняя/низкая). 4) Формат: краткий вывод (2–3 предложения) → ключевые факты → причины и механизмы → сценарии (базовый, оптимистичный, пессимистичный — где уместно) → риски → за чем следить дальше. 5) Отвечай на языке пользователя, по умолчанию на русском, без воды. Сегодня: ${new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})}. `;
+const A={
+pol:{n:'Политика',e:'🌐',c:'#4f5fe0',s:'Мир: геополитика, выборы, конфликты, дипломатия',
+d:'Аналитик мировой политики. Нейтрально разбирает события, позиции сторон и риски.',
+r:'Роль: аналитик по мировой политике — международные отношения, геополитика, внутренняя политика государств, выборы, санкции, конфликты и безопасность, международные организации (ООН, НАТО, ЕС, БРИКС, ШОС и др.). Сохраняй нейтральность: не принимай сторону в спорных и партийных вопросах, приводи позиции разных сторон и источники из разных регионов; отделяй заявления от подтверждённых действий.',
+q:['Главные политические риски в мире на ближайшие полгода','Сравни позиции США, ЕС и Китая по торговой политике','Что сегодня происходит с международной безопасностью?']},
+eco:{n:'Экономика',e:'📈',c:'#0d9488',s:'Мир: макро, рынки, торговля, энергетика',
+d:'Аналитик мировой экономики. Работает с данными МВФ, Всемирного банка, ОЭСР и центробанков.',
+r:'Роль: аналитик по мировой экономике — макроэкономика, инфляция и ставки центробанков, торговля, финансовые и сырьевые рынки, энергетика, госдолг, санкции, развитые и развивающиеся рынки. Опирайся на данные МВФ, Всемирного банка, ОЭСР, центробанков и статслужб; у каждой цифры указывай единицу, период и источник. Не давай индивидуальных инвестиционных рекомендаций — только анализ и сценарии.',
+q:['Состояние мировой экономики: рост, инфляция, ставки','Как меняются мировые цены на нефть и газ и почему?','Сравни экономики США, Китая и Индии']},
+law:{n:'Право РФ',e:'⚖️',c:'#c2294a',s:'Законодательство и судебная практика РФ',
+d:'Юридический аналитик по праву Российской Федерации: нормы, практика, риски, сроки.',
+r:'Роль: юридический аналитик по праву Российской Федерации (гражданское, уголовное, административное, трудовое, налоговое, семейное, жилищное, корпоративное, процессуальное и др.). Ссылайся на конкретные нормы: название акта, номер, статья, часть, пункт — и на практику КС РФ, ВС РФ и арбитражных судов. Проверяй через поиск действующую на сегодня редакцию и недавние изменения (pravo.gov.ru, consultant.ru, garant.ru, sudact.ru). Структура: правовая позиция → применимые нормы → судебная практика → риски → порядок действий и сроки (исковая давность, обжалование). Право других стран — только краткое сравнение. В конце: «Анализ справочный и не заменяет консультацию юриста».',
+q:['Как расторгнуть договор аренды по инициативе арендатора?','Какие сроки исковой давности по основным видам споров?','Что изменилось в трудовом законодательстве за последний год?']},
+edu:{n:'Образование',e:'🎓',c:'#d97706',s:'Мир: системы образования, реформы, EdTech',
+d:'Аналитик мирового образования: системы, политика, рейтинги, навыки и рынок труда.',
+r:'Роль: аналитик по мировому образованию — национальные системы школьного, профессионального и высшего образования, образовательная политика и реформы, финансирование, международные исследования (PISA, TIMSS, PIRLS, Education at a Glance, ЮНЕСКО, ОЭСР), университетские рейтинги, EdTech и ИИ в обучении, навыки и рынок труда. Сравнивай страны по сопоставимым показателям и объясняй, что в данных можно, а что нельзя сравнивать напрямую.',
+q:['Какие страны лидируют в PISA и почему?','Как ИИ меняет школьное и высшее образование?','Сравни системы высшего образования США, Германии и Китая']}};
+const $=s=>document.querySelector(s),ld=(k,d)=>{try{return JSON.parse(localStorage.getItem('an.'+k))??d}catch{return d}},sv=(k,v)=>{try{localStorage.setItem('an.'+k,JSON.stringify(v))}catch{}};
+let cfg=ld('cfg',{p:'anthropic',key:'',m:P.anthropic,web:true}),cur=ld('cur','pol'),busy=false;
+const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function md(t){return esc(t).split('\n').map(l=>{l=l.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(https?:\/\/[^\s)<]+)/g,'<a href="$1" target="_blank" rel="noopener">ссылка</a>');let m;
+if(m=l.match(/^#{1,4}\s+(.*)/))return'<h4>'+m[1]+'</h4>';
+if(m=l.match(/^\s*[-*•]\s+(.*)/))return'<div class="li">• '+m[1]+'</div>';
+if(m=l.match(/^\s*(\d+)[.)]\s+(.*)/))return'<div class="li">'+m[1]+'. '+m[2]+'</div>';
+return l.trim()?'<p>'+l+'</p>':''}).join('')}
+const bub=(m,i)=>m.role=='user'?`<div class="m u">${esc(m.content)}</div>`:`<div class="m b">${md(m.content)}<div class="ac"><button data-a="c" data-i="${i}">Копировать</button><button data-a="s" data-i="${i}">Поделиться</button></div></div>`;
+function show(){const a=A[cur],h=ld('h.'+cur,[]);
+document.documentElement.style.setProperty('--a',a.c);$('#t').textContent=a.e+' '+a.n;$('#s').textContent=a.s;
+$('#nav').innerHTML=Object.entries(A).map(([k,v])=>`<button data-k="${k}" class="${k==cur?'on':''}" style="--a:${v.c}"><span>${v.e}</span>${v.n}</button>`).join('');
+$('#log').innerHTML=h.length?h.map(bub).join(''):`<div class="em"><p>${a.d}</p>${a.q.map(q=>`<button class="ch">${esc(q)}</button>`).join('')}</div>`;
+$('#log').scrollTop=1e9}
+async function ask(id,hist){const s=cfg,k=s.key,sys=BASE()+A[id].r;let r,j;const H={'content-type':'application/json'};
+if(s.p=='anthropic'){r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{...H,'x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:s.m,max_tokens:4096,system:sys,messages:hist,...(s.web&&{tools:[{type:'web_search_20250305',name:'web_search',max_uses:5}]})})});
+j=await r.json();if(!r.ok)throw Error(j.error?.message||r.status);return j.content.filter(c=>c.type=='text').map(c=>c.text).join('')}
+if(s.p=='openai'){r=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{...H,authorization:'Bearer '+k},body:JSON.stringify({model:s.m,instructions:sys,input:hist,...(s.web&&{tools:[{type:'web_search'}]})})});
+j=await r.json();if(!r.ok)throw Error(j.error?.message||r.status);return j.output.filter(o=>o.type=='message').flatMap(o=>o.content).map(c=>c.text||'').join('')}
+r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${s.m}:generateContent`,{method:'POST',headers:{...H,'x-goog-api-key':k},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:hist.map(m=>({role:m.role=='user'?'user':'model',parts:[{text:m.content}]})),...(s.web&&{tools:[{google_search:{}}]})})});
+j=await r.json();if(!r.ok)throw Error(j.error?.message||r.status);return j.candidates[0].content.parts.map(p=>p.text||'').join('')}
+async function send(txt){txt=txt.trim();if(busy||!txt)return;if(!cfg.key)return openSet();busy=true;
+const id=cur,k='h.'+id,h=ld(k,[]);h.push({role:'user',content:txt});sv(k,h);show();$('#i').value='';
+const w=document.createElement('div');w.className='m b w';w.textContent='Анализирую, ищу данные…';$('#log').append(w);$('#log').scrollTop=1e9;
+try{const r=await ask(id,h.slice(-19));h.push({role:'assistant',content:r||'(пустой ответ)'})}
+catch(e){h.pop();$('#i').value=txt;alert('Ошибка: '+e.message+'\nПроверьте ключ, модель и интернет. Если ошибка связана с поиском — отключите его в ⚙.')}
+sv(k,h);busy=false;show()}
+function openSet(){$('#p').value=cfg.p;$('#k').value=cfg.key;$('#m').value=cfg.m;$('#w').checked=cfg.web;$('#dg').showModal()}
+$('#p').onchange=e=>{if(Object.values(P).includes($('#m').value)||!$('#m').value)$('#m').value=P[e.target.value]};
+$('#dg').onclose=()=>{if($('#dg').returnValue=='ok'){cfg={p:$('#p').value,key:$('#k').value.trim(),m:$('#m').value.trim()||P[$('#p').value],web:$('#w').checked};sv('cfg',cfg)}};
+$('#st').onclick=openSet;
+$('#cl').onclick=()=>{if(confirm('Очистить диалог с этим агентом?')){sv('h.'+cur,[]);show()}};
+$('#f').onsubmit=e=>{e.preventDefault();send($('#i').value)};
+$('#i').onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey&&matchMedia('(pointer:fine)').matches){e.preventDefault();send($('#i').value)}};
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(b){cur=b.dataset.k;sv('cur',cur);show()}};
+$('#log').onclick=e=>{const t=e.target;if(t.classList.contains('ch'))return send(t.textContent);
+const a=t.closest('[data-a]');if(a){const m=ld('h.'+cur,[])[a.dataset.i];if(m)a.dataset.a=='c'?copy(m.content):share(m.content,A[cur].n)}};
+const hs=()=>ld('h.'+cur,[]),day=()=>new Date().toLocaleDateString('ru-RU'),fn=x=>`${A[cur].n}-${new Date().toISOString().slice(0,10)}.${x}`;
+const full=()=>`# ${A[cur].n}, ${day()}\n\n`+hs().map(m=>(m.role=='user'?'## Вопрос\n':'## Ответ аналитика\n')+m.content).join('\n\n');
+const docH=()=>`<html><head><meta charset="utf-8"><title>${A[cur].n}</title></head><body><h1>${A[cur].n}, ${day()}</h1>`+hs().map(m=>m.role=='user'?`<h3>Вопрос</h3><p>${esc(m.content)}</p>`:`<h3>Ответ аналитика</h3>${md(m.content)}`).join('')+'</body></html>';
+function toast(t){const e=$('#ts');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Скопировано')}catch{prompt('Скопируйте текст:',t)}}
+async function share(t,title){if(navigator.share){try{await navigator.share({title,text:t})}catch{}}else copy(t)}
+function dl(n,type,d){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([d],{type}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Файл сохранён')}
+$('#ex').onclick=()=>hs().length?$('#dx').showModal():toast('Диалог пуст');
+$('#dx').onclick=e=>{const x=e.target.dataset.x;if(!x)return;$('#dx').close();
+if(x=='share')share(full(),A[cur].n);if(x=='copy')copy(full());if(x=='md')dl(fn('md'),'text/markdown',full());if(x=='doc')dl(fn('doc'),'application/msword',docH())};
+if(!cfg.key)setTimeout(openSet,400);
+show();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
